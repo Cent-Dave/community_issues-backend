@@ -8,7 +8,7 @@ const router = express.Router();
 // SIGNUP route
 router.post("/signup", async (req, res) => {
   try {
-    const { username, password, role } = req.body;
+    const { username, password } = req.body;
 
     // Check if user exists
     const existingUser = await User.findOne({ username });
@@ -22,7 +22,6 @@ router.post("/signup", async (req, res) => {
     const newUser = await User.create({
       username,
       password: hashedPassword,
-      role: role || "user",
     });
 
     res.status(201).json({ message: "User created successfully" });
@@ -52,13 +51,11 @@ router.post("/login", async (req, res) => {
       return res.status(400).json({ error: "Invalid username or password" });
 
     // Generate JWT
-    const token = jwt.sign(
-      { id: user._id, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: 1000 }
-    );
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: 1000,
+    });
 
-    res.json({ message: "Login successful", token, role: user.role });
+    res.json({ message: "Login successful", token, username: user.username });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
